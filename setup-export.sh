@@ -28,8 +28,8 @@ echo "== Allow access to Downloads (tap Allow on the popup) =="
 echo
 echo "== Making your first qalam_data.json =="
 . "$DIR/.env"
-python "$DIR/qalam_export.py" --auto && touch "$DIR/.last_export"
+python "$DIR/qalam_export.py" --auto
 
 echo
 "$DIR/start.sh"
-echo "From now on qalam_data.json refreshes on new marks and once a day."
+echo "From now on qalam_data.json refreshes only when new marks are uploaded."

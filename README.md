@@ -41,8 +41,8 @@ On the phone (after the notifier setup), run once:
 ```
 curl -fsSL "https://raw.githubusercontent.com/missterious1/qalam-notifier/main/setup-export.sh" | bash
 ```
-After that it is automatic: the background checker rebuilds the JSON whenever new marks
-appear and once a day, saves it to Downloads, and sends a quiet "QALAM data updated" notification.
+After that it is automatic: the background checker rebuilds the JSON only when new marks
+appear, saves it to Downloads, and sends a quiet "QALAM data updated" notification.
 
 Manual use (e.g. on a laptop in Pakistan) with a pasted browser session instead of a password:
 ```
