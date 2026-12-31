@@ -31,3 +31,21 @@ python qalam_notifier.py --loop 600    # check every 10 minutes
   or `scrape_gradebook()` in `qalam_notifier.py`.
 - **Login fails / timeout on GitHub Actions**: QALAM may block foreign IPs. Run it locally in Pakistan
   instead (PC, Raspberry Pi, or Termux on an old Android phone).
+
+## Export everything to JSON (for planning with Claude)
+`qalam_export.py` reads your dashboard, gradebooks and attendance and saves:
+- `qalam_data.json`: clean structured data (made by Google Gemini)
+- `qalam_raw.txt`: the raw page text
+
+On the phone (after the notifier setup), run once:
+```
+curl -fsSL "https://raw.githubusercontent.com/missterious1/qalam-notifier/main/setup-export.sh" | bash
+```
+After that it is automatic: the background checker rebuilds the JSON whenever new marks
+appear and once a day, saves it to Downloads, and sends a quiet "QALAM data updated" notification.
+
+Manual use (e.g. on a laptop in Pakistan) with a pasted browser session instead of a password:
+```
+python qalam_export.py            # asks for session_id cookie + Gemini key
+python qalam_export.py --no-llm   # no Gemini, raw tables only
+```

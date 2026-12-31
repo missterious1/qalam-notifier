@@ -24,6 +24,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 from urllib.parse import urljoin
@@ -38,6 +39,9 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
                          "(KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
 
 STATE_FILE = os.environ.get("STATE_FILE", "state.json")
+EXPORT_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "qalam_export.py")
+EXPORT_STAMP = os.path.join(os.path.dirname(os.path.abspath(STATE_FILE)), ".last_export")
+EXPORT_EVERY = 24 * 3600  # also refresh the JSON once a day
 NTFY_SERVER = os.environ.get("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "")
 
@@ -154,6 +158,27 @@ def diff(old, new):
             yield cur["name"], added
 
 
+# ----------------------------------------------------------------- export ---
+def maybe_export(force=False):
+    """Rebuild qalam_data.json via qalam_export.py (if installed)."""
+    if not os.path.exists(EXPORT_SCRIPT) or os.environ.get("QALAM_EXPORT", "1") == "0":
+        return
+    try:
+        age = time.time() - os.path.getmtime(EXPORT_STAMP)
+    except OSError:
+        age = EXPORT_EVERY
+    if not force and age < EXPORT_EVERY:
+        return
+    env = {k: v for k, v in os.environ.items() if k != "QALAM_SESSION"}
+    r = subprocess.run([sys.executable, EXPORT_SCRIPT, "--auto"], env=env,
+                       capture_output=True, text=True, timeout=600)
+    print(r.stdout.strip(), r.stderr.strip(), sep="\n", flush=True)
+    if r.returncode == 0:
+        open(EXPORT_STAMP, "w").close()
+        notify("QALAM data updated", "qalam_data.json is ready in Downloads.",
+               priority="low", tags="page_facing_up")
+
+
 # ------------------------------------------------------------------- main ---
 def check_once(user, password):
     s = login(user, password)
@@ -175,6 +200,7 @@ def check_once(user, password):
         body = "\n".join(rows[:8]) + (f"\n…and {len(rows) - 8} more" if len(rows) > 8 else "")
         notify(f"New marks: {course}", body)
     save_state(new)
+    maybe_export(force=bool(changes))
     print(time.strftime("%Y-%m-%d %H:%M"), f"Checked {len(new)} courses, {len(changes)} with updates.", flush=True)
 
 
